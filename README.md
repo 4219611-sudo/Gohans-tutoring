@@ -20,3 +20,4 @@ https://Proxyium.com
 https://search.brave.com
 https://duckduckgo.com
 
+exe file, app file, APK file, and ark and Deb file are coming soon 
