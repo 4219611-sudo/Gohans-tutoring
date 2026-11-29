@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="tab-title">Gohan's Tutoring Free Games, Gta 6, chats and apps</title>
+    <link id="tab-icon" rel="icon" type="image/x-icon" href="files/favicon.ico">
+    <style>
+        :root {
+            --accent: #cd0101;
+            --accent-rgb: 205, 1, 1;
+            --bg-color: #000000;
+            --card-bg: rgba(31, 40, 51, 0.75);
+            --input-bg: rgba(31, 40, 51, 0.9);
+            --modal-bg: #11151c;
+            --text-main: #cd0101;
+        }
+
+        /* LIGHT MODE VARIABLES */
+        body.light-mode {
+            --bg-color: #f0f2f5;
+            --card-bg: rgba(255, 255, 255, 0.88);
+            --input-bg: rgba(255, 255, 255, 0.95);
+            --modal-bg: #ffffff;
+        }
+
+        /* SEASONAL COLOR OVERRIDES */
+        body.season-halloween {
+            --accent: #ff6600;
+            --accent-rgb: 255, 102, 0;
+            --text-main: #ff6600;
+        }
+        body.season-thanksgiving {
+            --accent: #b55218;
+            --accent-rgb: 181, 82, 24;
+            --text-main: #d4762c;
+        }
+        body.season-christmas {
+            --accent: #e61919;
+            --accent-rgb: 230, 25, 25;
+            --text-main: #18a558;
+        }
+        body.season-newyears {
+            --accent: #ffd700;
+            --accent-rgb: 255, 215, 0;
+            --text-main: #ffd700;
+        }
+
+        body, html { 
+            margin: 0; 
+            padding: 0; 
+            width: 100%;
+            max-width: 100vw;
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            min-height: 100vh; 
+            overflow: hidden; 
+            overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        #matrix { position: fixed; top: 0; left: 0; z-index: 1; pointer-events: none; }
+        #season-canvas { position: fixed; top: 0; left: 0; z-index: 3; pointer-events: none; }
+        /* Z-index 25 puts seasonal elements (like the big turkeys) OVER the game cards (z-index 10) */
+        #season-dom-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 25; pointer-events: none; overflow: hidden; }
+
+        /* SUPER SCARY MODE SCREEN SHAKE */
+        @keyframes superScaryShake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-8px, -6px) rotate(-1.5deg); }
+            20% { transform: translate(8px, 4px) rotate(1.5deg); }
+            30% { transform: translate(-10px, 6px) rotate(-1deg); }
+            40% { transform: translate(10px, -4px) rotate(1deg); }
+            50% { transform: translate(-6px, 8px) rotate(-2deg); }
+            60% { transform: translate(6px, -8px) rotate(2deg); }
+            70% { transform: translate(-8px, -4px) rotate(-1deg); }
+            80% { transform: translate(8px, 6px) rotate(1.5deg); }
+            90% { transform: translate(-4px, -6px) rotate(-1.5deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        body.scary-mode #main-site {
+            animation: superScaryShake 0.25s infinite;
+        }
+        body.scary-mode::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, transparent 40%, rgba(180, 0, 0, 0.45) 100%);
+            pointer-events: none;
+            z-index: 9000;
+            animation: pulse 0.4s infinite;
+        }
+
+        /* THANKSGIVING LETTER-BY-LETTER AUTUMN BANNER */
+        #thanksgiving-banner {
+            display: none;
+            position: relative;
+            width: 100%;
+            padding: 8px 10px 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            z-index: 30;
+            pointer-events: none;
+            box-sizing: border-box;
+        }
+        body.season-thanksgiving #thanksgiving-banner {
+            display: flex;
+        }
+        .banner-flag {
+            width: 30px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1rem;
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            padding-bottom: 8px;
+            opacity: 0;
+            transform: translateY(-20px) rotate(-6deg);
+            animation: dropFlag 0.4s ease forwards;
+        }
+        .banner-space {
+            width: 14px;
+        }
+        .flag-orange { background-color: #d95d1e; }
+        .flag-red    { background-color: #9e2a2b; }
+        .flag-gold   { background-color: #e09f3e; color: #2b1405; text-shadow: none; }
+        .flag-brown  { background-color: #540b0e; }
+
+        @keyframes dropFlag {
+            to {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+        }
+
+        /* TOP LEFT SERVER BADGE (Much smaller, stays at the top and does NOT follow scroll) */
+        #server-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 500;
+            max-height: 24px;
+            width: auto;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        /* TOP RIGHT SETTINGS GEAR & CHAT BUTTON BELOW IT */
+        #settings-gear-btn {
+            position: fixed;
+            top: 14px;
+            right: 18px;
+            z-index: 500;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.55);
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.3;
+            transition: opacity 0.25s ease, transform 0.35s ease, background 0.25s ease;
+            padding: 0;
+        }
+        #settings-gear-btn:hover {
+            opacity: 0.95;
+            transform: rotate(90deg) scale(1.08);
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        #chat-side-btn {
+            position: fixed;
+            top: 76px;
+            right: 18px;
+            z-index: 500;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.55);
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            font-size: 23px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.3;
+            transition: opacity 0.25s ease, transform 0.25s ease, background 0.25s ease;
+            padding: 0;
+        }
+        #chat-side-btn:hover {
+            opacity: 0.95;
+            transform: scale(1.08);
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        /* SETTINGS MODAL */
+        #settingsModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            z-index: 20000;
+            justify-content: center;
+            align-items: center;
+        }
+        .settings-card {
+            background: var(--modal-bg);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            width: 92%;
+            max-width: 480px;
+            padding: 25px;
+            color: var(--text-main);
+            box-shadow: 0 0 30px rgba(var(--accent-rgb), 0.5);
+            text-align: left;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--accent);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+        .settings-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+        .close-settings {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            font-size: 1.1rem;
+            border-radius: 6px;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .close-settings:hover {
+            background: var(--accent);
+            color: #000;
+        }
+        .setting-row {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .setting-row-inline {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .setting-row label {
+            font-weight: bold;
+            font-size: 0.98rem;
+            color: var(--text-main);
+        }
+        .setting-input, .setting-select {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--accent);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .setting-btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .setting-action-btn {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--accent);
+            background: rgba(var(--accent-rgb), 0.15);
+            color: var(--text-main);
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .setting-action-btn:hover {
+            background: var(--accent);
+            color: #000;
+        }
+
+        /* DANGER SECTION IN SETTINGS */
+        .danger-section {
+            margin-top: 20px;
+            padding: 14px;
+            border: 2px solid #dc2626;
+            border-radius: 10px;
+            background: rgba(220, 38, 38, 0.1);
+        }
+        .danger-section h3 {
+            margin: 0 0 8px 0;
+            color: #ef4444;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .danger-btn {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 8px;
+            border: 1px solid #ef4444;
+            background: #dc2626;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .danger-btn:hover {
+            background: #b91c1c;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
+        }
+
+        /* INTRO OVERLAY */
+        #intro-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 10000; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 1s ease-in-out; }
+        .intro-text { font-size: 4rem; font-weight: bold; display: flex; gap: 15px; }
+        .slide-gohan { color: var(--accent); transform: translateX(-100vw); animation: slideIn 1s forwards; }
+        .slide-tutoring { color: var(--accent); transform: translateX(100vw); animation: slideIn 1s 0.3s forwards; }
+        .click-prompt { margin-top: 20px; color: var(--accent); font-size: 1rem; animation: pulse 2s infinite; }
+        @keyframes slideIn { to { transform: translateX(0); } }
+        @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+        /* CONTENT LAYER (Fixed horizontal overflow so screen never slides sideways) */
+        .content-layer { 
+            position: relative; 
+            z-index: 10; 
+            width: 100%; 
+            max-width: 100%;
+            height: 100vh; 
+            overflow-y: auto; 
+            overflow-x: hidden;
+            box-sizing: border-box;
+            text-align: center; 
+            display: none; 
+            opacity: 0; 
+            transition: opacity 1s ease-in-out; 
+        }
+        
+        /* HEADER UI */
+        .header-ui { position: relative; width: 100%; padding-top: 4vh; box-sizing: border-box; }
+        .logo-container img { width: 400px; max-width: 85%; height: auto; display: block; margin: 0 auto 10px auto; }
+
+        /* TYPING TEXT */
+        .typing-wrapper { display: inline-block; max-width: 90vw; text-align: left; font-weight: bold; color: var(--text-main); font-size: 1.2rem; min-height: 40px; }
+        .type-line { overflow: hidden; white-space: nowrap; max-width: 90vw; border-right: 3px solid var(--accent); width: 0; margin: 0; display: none; }
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: var(--accent) } }
+        .line-active { display: block; animation: typing 2s steps(25, end) forwards, blink-caret .75s step-end infinite; }
+
+        /* SEARCH BAR & DROPDOWN */
+        .search-container { 
+            margin: 40px auto; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 15px; 
+            max-width: 800px; 
+            width: 90%; 
+            box-sizing: border-box;
+        }
+        #gameSearch { 
+            flex: 1;
+            min-width: 0;
+            padding: 15px 25px; 
+            background: var(--input-bg); 
+            color: var(--text-main); 
+            border: 2px solid var(--accent); 
+            border-radius: 30px; 
+            outline: none; 
+            font-size: 1.1rem; 
+        }
+        #gameSearch::placeholder {
+            color: rgba(var(--accent-rgb), 0.6);
+        }
+        .category-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        /* TURKEY ON TOP OF THE CATEGORY DROPDOWN */
+        #dropdown-turkey {
+            display: none;
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px;
+            pointer-events: none;
+            z-index: 30;
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.7));
+        }
+        body.season-thanksgiving #dropdown-turkey {
+            display: block;
+        }
+        #categorySelect {
+            padding: 15px 20px;
+            background: var(--input-bg);
+            color: var(--text-main);
+            cursor: pointer;
+            border: 2px solid var(--accent);
+            border-radius: 30px;
+            outline: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        #categorySelect option {
+            background: var(--modal-bg);
+            color: var(--text-main);
+        }
+
+        /* GRID: 4 COLUMNS */
+        .game-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; max-width: 1300px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 0 20px 100px 20px; }
+        .game-box { position: relative; background: var(--card-bg); border-radius: 12px; overflow: hidden; border: 2px solid var(--accent); text-decoration: none; color: var(--text-main); cursor: pointer; transition: 0.3s; backdrop-filter: blur(5px); }
+        .game-box:hover { transform: translateY(-8px); box-shadow: 0 0 20px var(--accent); }
+        .thumbnail { width: 100%; height: 160px; object-fit: cover; border-bottom: 2px solid var(--accent); display: block; }
+        .game-name { padding: 15px; font-weight: bold; color: var(--text-main); }
+
+        /* FAVORITE HEART BUTTON */
+        .fav-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--accent);
+            color: #fff;
+            font-size: 11px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.5;
+            z-index: 5;
+            padding: 0;
+            line-height: 1;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        .fav-btn:hover {
+            transform: scale(1.15);
+            opacity: 0.85;
+        }
+        .fav-btn.favorited {
+            color: var(--accent);
+            background: rgba(0, 0, 0, 0.85);
+            opacity: 0.5;
+        }
+
+        /* RANDOM BOX STYLE */
+        .random-box { background: linear-gradient(45deg, var(--card-bg), rgba(var(--accent-rgb), 0.25)); color: var(--accent) !important; }
+
+        /* SEASONAL DOM ELEMENTS (PUMPKINS & CLICKABLE BIG TURKEYS OVER CARDS) */
+        .halloween-pumpkin {
+            position: absolute;
+            font-size: 2.2rem;
+            user-select: none;
+            animation: floatPumpkin 6s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 8px #ff6600);
+        }
+        @keyframes floatPumpkin {
+            0% { transform: translateY(0px) rotate(-8deg); }
+            100% { transform: translateY(-18px) rotate(8deg); }
+        }
+        .thanksgiving-turkey {
+            position: fixed;
+            font-size: 4.4rem;
+            user-select: none;
+            z-index: 30;
+            pointer-events: auto; /* Clickable so you can click them to hide for 10s */
+            cursor: pointer;
+            filter: drop-shadow(0 6px 10px rgba(0,0,0,0.8));
+        }
+        @keyframes walkLeftToRight {
+            0% { left: -100px; transform: scaleX(-1) translateY(0); }
+            25% { transform: scaleX(-1) translateY(-10px); }
+            50% { transform: scaleX(-1) translateY(0); }
+            75% { transform: scaleX(-1) translateY(-10px); }
+            100% { left: calc(100vw + 100px); transform: scaleX(-1) translateY(0); }
+        }
+        @keyframes walkRightToLeft {
+            0% { left: calc(100vw + 100px); transform: scaleX(1) translateY(0); }
+            25% { transform: scaleX(1) translateY(-10px); }
+            50% { transform: scaleX(1) translateY(0); }
+            75% { transform: scaleX(1) translateY(-10px); }
+            100% { left: -100px; transform: scaleX(1) translateY(0); }
+        }
+
+        /* GAME / APP / CHAT VIEWER CONTAINER WITH SLIDE-UP ANIMATION */
+        @keyframes slideUpViewer {
+            0% { transform: translateY(100%); opacity: 0.2; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        #gameContainer {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 999998;
+            flex-direction: column;
+        }
+        #gameContainer.slide-up {
+            animation: slideUpViewer 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        #gameTopBar {
+            width: 100%;
+            height: 50px;
+            background: #000;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+        #gameTopBar img {
+            height: 36px;
+            width: auto;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        #activeGameTitle {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.15rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border-left: 2px solid var(--accent);
+            padding-left: 14px;
+        }
+        .top-bar-controls {
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .top-bar-btn {
+            background: #111;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 6px 14px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-family: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .top-bar-btn:hover {
+            background: var(--accent);
+            color: #000;
+        }
+        #gameFrame {
+            width: 100%;
+            flex: 1;
+            border: none;
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-overlay">
+        <div class="intro-text"><span class="slide-gohan">Gohan's</span><span class="slide-tutoring">Tutoring</span></div>
+        <p class="click-prompt">Click anywhere to enter</p>
+    </div>
+
+    <!-- TOP RIGHT SETTINGS GEAR & CHAT BUTTON BELOW IT -->
+    <button id="settings-gear-btn" type="button" title="Settings" onclick="openSettings()">⚙</button>
+    <button id="chat-side-btn" type="button" title="Open Chat" onclick="openChatViewer()">💬</button>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settingsModal" onclick="if(event.target === this) closeSettings()">
+        <div class="settings-card">
+            <div class="settings-header">
+                <h2>⚙ Site Settings</h2>
+                <button class="close-settings" type="button" onclick="closeSettings()">✕</button>
+            </div>
+
+            <div class="setting-row setting-row-inline">
+                <label for="scaryToggle">👻 Super Scary Mode (Screen Shake)</label>
+                <input type="checkbox" id="scaryToggle" onchange="updateSettingsFromUI()" style="width: 20px; height: 20px; cursor: pointer;">
+            </div>
+
+            <div class="setting-row setting-row-inline">
+                <label for="preventCtrlWToggle">🛡️ Prevent Ctrl + W (Tab Close Guard)</label>
+                <input type="checkbox" id="preventCtrlWToggle" onchange="updateSettingsFromUI()" style="width: 20px; height: 20px; cursor: pointer;">
+            </div>
+
+            <div class="setting-row">
+                <label for="panicUrlInput">🚨 Panic Key (`) Redirect Link</label>
+                <input type="text" id="panicUrlInput" class="setting-input" placeholder="https://www.clever.com" onchange="updateSettingsFromUI()">
+            </div>
+
+            <div class="setting-row">
+                <label for="colorModeSelect">🌗 Light / Dark Theme</label>
+                <select id="colorModeSelect" class="setting-select" onchange="updateSettingsFromUI()">
+                    <option value="dark">Dark Mode</option>
+                    <option value="light">Light Mode</option>
+                </select>
+            </div>
+
+            <div class="setting-row">
+                <label for="seasonSelect">🎄 Seasonal Theme</label>
+                <select id="seasonSelect" class="setting-select" onchange="updateSettingsFromUI()">
+                    <option value="none">Default (Classic Red)</option>
+                    <option value="halloween">🎃 Halloween Theme</option>
+                    <option value="thanksgiving">🦃 Thanksgiving Theme</option>
+                    <option value="christmas">❄️ Christmas Theme</option>
+                    <option value="newyears">🎆 New Year's Theme</option>
+                </select>
+            </div>
+
+            <div class="setting-row">
+                <label>💾 Backup & Restore Settings (GTsettings.js)</label>
+                <div class="setting-btn-group">
+                    <button type="button" class="setting-action-btn" onclick="exportSettingsFile()">⬇ Export GTsettings.js</button>
+                    <button type="button" class="setting-action-btn" onclick="document.getElementById('importFileInput').click()">⬆ Import GTsettings.js</button>
+                    <input type="file" id="importFileInput" accept=".js,.json" style="display: none;" onchange="importSettingsFile(event)">
+                </div>
+            </div>
+
+            <!-- DANGER SECTION -->
+            <div class="danger-section">
+                <h3>⚠️ Danger</h3>
+                <button type="button" class="danger-btn" onclick="clearAllSiteData()">Clear All Site Data</button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="matrix"></canvas>
+    <canvas id="season-canvas"></canvas>
+    <div id="season-dom-layer"></div>
+
+    <div class="content-layer" id="main-site">
+        <!-- LETTER-BY-LETTER AUTUMN THANKSGIVING BANNER -->
+        <div id="thanksgiving-banner"></div>
+
+        <!-- TOP LEFT SERVER IMAGE (Smaller, stays at the top and does NOT follow you down) -->
+        <img id="server-badge" src="files/GTserver.png" alt="GT Server">
+
+        <div class="header-ui">
+            <div class="logo-container">
+                <img src="files/logo.jpeg" alt="Logo">
+                <div class="typing-wrapper"><p id="typeLine" class="type-line"></p></div>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="gameSearch" placeholder="Search games..." onkeyup="filter(event)">
+            <div class="category-wrapper">
+                <!-- TURKEY ON TOP OF CATEGORY DROPDOWN -->
+                <span id="dropdown-turkey">🦃</span>
+                <select id="categorySelect" onchange="switchCategory()">
+                    <option value="games">Games</option>
+                    <option value="apps">Apps</option>
+                    <option value="browsers">Browsers</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- GAMES GRID -->
+        <div class="game-grid" id="grid-games">
+            <!-- SLOT 1: RANDOM GAME -->
+            <a href="javascript:void(0)" onclick="pickRandomItem('grid-games')" class="game-box random-box">
+                <div style="height: 160px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--accent);">?</div>
+                <div class="game-name">RANDOM GAME</div>
+            </a>
+
+            <!-- EXISTING GAMES -->
+            <a href="1v1 LOL.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbvojEivLDulINGkYwha4kC_piedY_Bumo8np2wEWOB9cOjKmQze_APVG3&s=10" class="thumbnail"><div class="game-name">Gta 3</div></a>
+            <a href="99 nights.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSncSSOj07WnszR6D9QDJ4sY_DknuHuYL9ICwnNWCGz_OfOhWPbvcTlCWk&s=10" class="thumbnail"><div class="game-name">Gta 5</div></a>
+            <a href="2048.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhc5bIuEB2tFYQBr8X1FkX-priIPrZ7DswUnDjokrLNzuSdCXBEfsYv-8&s=10" class="thumbnail"><div class="game-name">Gta San andreas</div></a>
+            <a href="among us.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFPfOIh3TokdZrp5ucdteGVZamQHIt-to0yZCGFAIiUbF1EMemsBLhAyo&s=10" class="thumbnail"><div class="game-name">Gta vice city</div></a>
+            <a href="angry birds." class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsk5uEzJNC-cW2zPi3Fz03qMMvdtGwwru2GvqvQpDG6Q&s" class="thumbnail"><div class="game-name">Red Dead Redemption 1</div></a>
+            <a href="baldis basics.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRA0Az0SRWGgAA-9SmW4D43Ul1T5PdtcArNJFWF5b4S47B3CxVAJHBBvvI&s=10" class="thumbnail"><div class="game-name">Red Dead Redemption 2</div></a>
+            <a href="bank robbery 1.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnkiqiCaN-wRhOGwXFlRbF0KyAJW4QevRICjg5m2ODQIPeCgvmQTPb4ls5&s=10" class="thumbnail"><div class="game-name">Cyberpunk 2077</div></a>
+            <a href="bank robbery 2.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_PIp42NmUxzZnHdcqfyT2s8wbh8E3G0xfGTT41oWw_A&s" class="thumbnail"><div class="game-name">Counter Strike 2</div></a>
+            <a href="basket legends.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8cajeEhTYuUcZCuWlW8mNlv4fUkRnZUn6lV_rvQ9jGQ&s=10" class="thumbnail"><div class="game-name">Poppy Playtime 1</div></a>
+            <a href="bendy ink machine.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzUildEmQdMR5sqgQPCFcY32oJBjVbmKF3m-VNKWc4EA&s=10" class="thumbnail"><div class="game-name">Poppy Playtime 2</div></a>
+            <a href="blade ball.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPmsIKsv3c3nZDngLbg8UHIYuj2-IsMHkDsaSWw5Jduw&s=10" class="thumbnail"><div class="game-name">Poppy Playtime 3</div></a>
+            <a href="bow masters.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRc3XBul4zAE86LdsDTaHCJRmsPOzExDPY2wiSxDnSSQ&s=10" class="thumbnail"><div class="game-name">Poppy Playtime 4</div></a>
+            <a href="brawl stars.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQa2j9IisKjNmPpvVGT1q4VI1n-Dna-E9ICoN2Dg3QgCw&s=10" class="thumbnail"><div class="game-name">Poppy Playtime 5</div></a>
+            <a href="brotato.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTaTCp63VLJHB4p1dJqQRdE-vM6l_B3p0U8mK9QPrwkCQ&s=10" class="thumbnail"><div class="game-name">A Plague Tale Inocence</div></a>
+            <a href="crossy road.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWk9NacV1sBqNJUk5WrWuFlI93T_lqbxajO3QTdiVMiQ&s=10" class="thumbnail"><div class="game-name">Elden Ring</div></a>
+            <a href="dino game.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSv8tu8EIbMhxUF08TRFFNzP4gApl-RrsD6v1nDKbJDwA&s=10" class="thumbnail"><div class="game-name">The Dark inside me Chapter ii</div></a>
+            <a href="dragon ball attack.html" class="game-box"><img src="https://i.ytimg.com/vi/_UEiO1mAtWI/sddefault.jpg" class="thumbnail"><div class="game-name">1v1.LOL</div></a>
+            <a href="dragon ball devolution.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2ZtFkC8mAJ_czfzACdJIyUBTH11pfqukvtUIsHwcddTsStkjNPZ09ohM&s=10" class="thumbnail"><div class="game-name">Buildnow.gg</div></a>
+            <a href="Dta 6.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYfHf068BBWbv8WzwVtOA4jwrwVD0cAVep7Hz52f8JPw&s" class="thumbnail"><div class="game-name">Veck.io</div></a>
+            <a href="escape road 1.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQkejAT7b2zo1pXWfUSkoF4wZKGGBG-NNHTpKDoWdtuWQ&s=10" class="thumbnail"><div class="game-name">Shell Shockers</div></a>
+            <a href="escape road 3.html" class="game-box"><img src="escape 3.jpeg" class="thumbnail"><div class="game-name">Escape Road 3</div></a>
+            <a href="FALL GUYS.html" class="game-box"><img src="fall guys.jpeg" class="thumbnail"><div class="game-name">Fall Guys</div></a>
+            <a href="FNAF 1.html" class="game-box"><img src="fnaf 1.webp" class="thumbnail"><div class="game-name">FNAF</div></a>
+            <a href="FNAF 2.html" class="game-box"><img src="fnaf 2.jpeg" class="thumbnail"><div class="game-name">FNAF 2</div></a>
+            <a href="FNAF 3.html" class="game-box"><img src="fnaf 3.jpg" class="thumbnail"><div class="game-name">FNAF 3</div></a>
+            <a href="FNAF 4.html" class="game-box"><img src="fnaf 4.jpg" class="thumbnail"><div class="game-name">FNAF 4</div></a>
+            <a href="FNF garcello.html" class="game-box"><img src="garcello.jpeg" class="thumbnail"><div class="game-name">FNF garcello</div></a>
+            <a href="FNF sonic exe.html" class="game-box"><img src="sonic exe.jpeg" class="thumbnail"><div class="game-name">FNF sonic exe</div></a>
+            <a href="fnf tabi.html" class="game-box"><img src="tabi.jpeg" class="thumbnail"><div class="game-name">FNF TABI</div></a>
+            <a href="FNF.html" class="game-box"><img src="fnf.jpg" class="thumbnail"><div class="game-name">FNF</div></a>
+            <a href="funny shooter 2.html" class="game-box"><img src="funny shooter.jpeg" class="thumbnail"><div class="game-name">funny shooter 2</div></a>
+            <a href="geometry dash.html" class="game-box"><img src="geometry dash.jpeg" class="thumbnail"><div class="game-name">Geometry dash</div></a>
+            <a href="granny.html" class="game-box"><img src="granny 1.jpeg" class="thumbnail"><div class="game-name">granny</div></a>
+            <a href="granny 2.html" class="game-box"><img src="granny 2.jpg" class="thumbnail"><div class="game-name">granny 2</div></a>
+            <a href="granny 3.html" class="game-box"><img src="granny 3.jpg" class="thumbnail"><div class="game-name">granny 3</div></a>
+            <a href="grow a garden.html" class="game-box"><img src="grow a garden.jpeg" class="thumbnail"><div class="game-name">Grow a garden</div></a>
+            <a href="GTA vice city.html" class="game-box"><img src="vice city.jpeg" class="thumbnail"><div class="game-name">GTA Vice city</div></a>
+            <a href="house of hazards.html" class="game-box"><img src="house of hazards.jpeg" class="thumbnail"><div class="game-name">house of hazards</div></a>
+            <a href="johnny trigger.html" class="game-box"><img src="johnny.jpeg" class="thumbnail"><div class="game-name">johnny</div></a>
+            <a href="Just fall LOL.html" class="game-box"><img src="just fall.jpeg" class="thumbnail"><div class="game-name">Just fall LOL</div></a>
+            <a href="level devil.html" class="game-box"><img src="level.jpeg" class="thumbnail"><div class="game-name">Level Devil</div></a>
+            <a href="metal slug.html" class="game-box"><img src="metal slug.jpg" class="thumbnail"><div class="game-name">Metal slug</div></a>
+            <a href="minecraft.html" class="game-box"><img src="minecraft.png" class="thumbnail"><div class="game-name">Minecraft</div></a>
+            <a href="mortal kombat 4.html" class="game-box"><img src="mk 4.jpg" class="thumbnail"><div class="game-name">Mortal kombat 4</div></a>
+            <a href="moto m3x pool.html" class="game-box"><img src="moto m3x.jpeg" class="thumbnail"><div class="game-name">Moto m3x pool party</div></a>
+            <a href="orange roulette.html" class="game-box"><img src="orange.jpeg" class="thumbnail"><div class="game-name">orange roulette</div></a>
+            <a href="ovo.html" class="game-box"><img src="ovo.jpeg" class="thumbnail"><div class="game-name">OvO</div></a>
+            <a href="plants vs zombies.html" class="game-box"><img src="plants vs zombies.jpeg" class="thumbnail"><div class="game-name">plants vs zombies</div></a>
+            <a href="pokemon firered.html" class="game-box"><img src="pk firered.jpeg" class="thumbnail"><div class="game-name">Pokemon fire red</div></a>
+            <a href="pokemon leafgreen.html" class="game-box"><img src="greenleaf.jpeg" class="thumbnail"><div class="game-name">pokemon leaf green</div></a>
+            <a href="rocket io.html" class="game-box"><img src="rocket goal.jpeg" class="thumbnail"><div class="game-name">rocket goal</div></a>
+            <a href="rooftop snipers.html" class="game-box"><img src="rooftop snipers.jpeg" class="thumbnail"><div class="game-name">Rooftop Snipers</div></a>
+            <a href="run 3.html" class="game-box"><img src="run 3.jpeg" class="thumbnail"><div class="game-name">Run 3</div></a>
+            <a href="slope.html" class="game-box"><img src="slope.jpg" class="thumbnail"><div class="game-name">slope</div></a>
+            <a href="snow rider.html" class="game-box"><img src="snow rider.jpeg" class="thumbnail"><div class="game-name">Snow rider</div></a>
+            <a href="soccer random.html" class="game-box"><img src="soccer random.png" class="thumbnail"><div class="game-name">Soccer random</div></a>
+            <a href="steal a brainrot.html" class="game-box"><img src="steal a brainrot.jpeg" class="thumbnail"><div class="game-name">Steal a brainrot</div></a>
+            <a href="stickman hook.html" class="game-box"><img src="stickman.jpeg" class="thumbnail"><div class="game-name">Stickman hook</div></a>
+            <a href="subway surfers miami.html" class="game-box"><img src="subway surfers miami.jpeg" class="thumbnail"><div class="game-name">Subway Surfers MIAMI</div></a>
+            <a href="super hot.html" class="game-box"><img src="superhot.jpg" class="thumbnail"><div class="game-name">superhot</div></a>
+            <a href="super mario 64.html" class="game-box"><img src="super mario 64.jpeg" class="thumbnail"><div class="game-name">Super-mario 64</div></a>
+            <a href="Super mario bros.html" class="game-box"><img src="super mario bros.jpeg" class="thumbnail"><div class="game-name">Super-mario Bros</div></a>
+            <a href="survivor io.html" class="game-box"><img src="survivor.jpeg" class="thumbnail"><div class="game-name">Survivor io</div></a>
+            <a href="Volleyball random.html" class="game-box"><img src="volleyball.jpeg" class="thumbnail"><div class="game-name">Volleyball Random</div></a>
+            <a href="vex 6.html" class="game-box"><img src="vex 6.jpeg" class="thumbnail"><div class="game-name">Vex 6</div></a>
+            <a href="tomb of mask.html" class="game-box"><img src="tomb of mask.png" class="thumbnail"><div class="game-name">Tomb of mask</div></a>
+            <a href="epstien.html" class="game-box"><img src="epstien.jpg" class="thumbnail"><div class="game-name">FNAF at BIG E</div></a>
+            <a href="shrek.html" class="game-box"><img src="shrek.jpeg" class="thumbnail"><div class="game-name">FNAF At Shrek</div></a>
+
+            <!-- EXTRA GAME SLOTS (69 - 203) -->
+            <a href="game69.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 69</div></a>
+            <a href="game70.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 70</div></a>
+            <a href="game71.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 71</div></a>
+            <a href="game72.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 72</div></a>
+            <a href="game73.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 73</div></a>
+            <a href="game74.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 74</div></a>
+            <a href="game75.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 75</div></a>
+            <a href="game76.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 76</div></a>
+            <a href="game77.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 77</div></a>
+            <a href="game78.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 78</div></a>
+            <a href="game79.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 79</div></a>
+            <a href="game80.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 80</div></a>
+            <a href="game81.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 81</div></a>
+            <a href="game82.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 82</div></a>
+            <a href="game83.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 83</div></a>
+            <a href="game84.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 84</div></a>
+            <a href="game85.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 85</div></a>
+            <a href="game86.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 86</div></a>
+            <a href="game87.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 87</div></a>
+            <a href="game88.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 88</div></a>
+            <a href="game89.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 89</div></a>
+            <a href="game90.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 90</div></a>
+            <a href="game91.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 91</div></a>
+            <a href="game92.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 92</div></a>
+            <a href="game93.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 93</div></a>
+            <a href="game94.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 94</div></a>
+            <a href="game95.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 95</div></a>
+            <a href="game96.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 96</div></a>
+            <a href="game97.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 97</div></a>
+            <a href="game98.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 98</div></a>
+            <a href="game99.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 99</div></a>
+            <a href="game100.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 100</div></a>
+            <a href="game101.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 101</div></a>
+            <a href="game102.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 102</div></a>
+            <a href="game103.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 103</div></a>
+            <a href="game104.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 104</div></a>
+            <a href="game105.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 105</div></a>
+            <a href="game106.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 106</div></a>
+            <a href="game107.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 107</div></a>
+            <a href="game108.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 108</div></a>
+            <a href="game109.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 109</div></a>
+            <a href="game110.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 110</div></a>
+            <a href="game111.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 111</div></a>
+            <a href="game112.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 112</div></a>
+            <a href="game113.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 113</div></a>
+            <a href="game114.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 114</div></a>
+            <a href="game115.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 115</div></a>
+            <a href="game116.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 116</div></a>
+            <a href="game117.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 117</div></a>
+            <a href="game118.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 118</div></a>
+            <a href="game119.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 119</div></a>
+            <a href="game120.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 120</div></a>
+            <a href="game121.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 121</div></a>
+            <a href="game122.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 122</div></a>
+            <a href="game123.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 123</div></a>
+            <a href="game124.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 124</div></a>
+            <a href="game125.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 125</div></a>
+            <a href="game126.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 126</div></a>
+            <a href="game127.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 127</div></a>
+            <a href="game128.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 128</div></a>
+            <a href="game129.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 129</div></a>
+            <a href="game130.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 130</div></a>
+            <a href="game131.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 131</div></a>
+            <a href="game132.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 132</div></a>
+            <a href="game133.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 133</div></a>
+            <a href="game134.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 134</div></a>
+            <a href="game135.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 135</div></a>
+            <a href="game136.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 136</div></a>
+            <a href="game137.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 137</div></a>
+            <a href="game138.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 138</div></a>
+            <a href="game139.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 139</div></a>
+            <a href="game140.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 140</div></a>
+            <a href="game141.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 141</div></a>
+            <a href="game142.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 142</div></a>
+            <a href="game143.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 143</div></a>
+            <a href="game144.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 144</div></a>
+            <a href="game145.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 145</div></a>
+            <a href="game146.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 146</div></a>
+            <a href="game147.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 147</div></a>
+            <a href="game148.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 148</div></a>
+            <a href="game149.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 149</div></a>
+            <a href="game150.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 150</div></a>
+            <a href="game151.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 151</div></a>
+            <a href="game152.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 152</div></a>
+            <a href="game153.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 153</div></a>
+            <a href="game154.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 154</div></a>
+            <a href="game155.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 155</div></a>
+            <a href="game156.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 156</div></a>
+            <a href="game157.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 157</div></a>
+            <a href="game158.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 158</div></a>
+            <a href="game159.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 159</div></a>
+            <a href="game160.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 160</div></a>
+            <a href="game161.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 161</div></a>
+            <a href="game162.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 162</div></a>
+            <a href="game163.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 163</div></a>
+            <a href="game164.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 164</div></a>
+            <a href="game165.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 165</div></a>
+            <a href="game166.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 166</div></a>
+            <a href="game167.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 167</div></a>
+            <a href="game168.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 168</div></a>
+            <a href="game169.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 169</div></a>
+            <a href="game170.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 170</div></a>
+            <a href="game171.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 171</div></a>
+            <a href="game172.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 172</div></a>
+            <a href="game173.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 173</div></a>
+            <a href="game174.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 174</div></a>
+            <a href="game175.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 175</div></a>
+            <a href="game176.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 176</div></a>
+            <a href="game177.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 177</div></a>
+            <a href="game178.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 178</div></a>
+            <a href="game179.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 179</div></a>
+            <a href="game180.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 180</div></a>
+            <a href="game181.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 181</div></a>
+            <a href="game182.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 182</div></a>
+            <a href="game183.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 183</div></a>
+            <a href="game184.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 184</div></a>
+            <a href="game185.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 185</div></a>
+            <a href="game186.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 186</div></a>
+            <a href="game187.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 187</div></a>
+            <a href="game188.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 188</div></a>
+            <a href="game189.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 189</div></a>
+            <a href="game190.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 190</div></a>
+            <a href="game191.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 191</div></a>
+            <a href="game192.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 192</div></a>
+            <a href="game193.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 193</div></a>
+            <a href="game194.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 194</div></a>
+            <a href="game195.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 195</div></a>
+            <a href="game196.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 196</div></a>
+            <a href="game197.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 197</div></a>
+            <a href="game198.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 198</div></a>
+            <a href="game199.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 199</div></a>
+            <a href="game200.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 200</div></a>
+            <a href="game201.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 201</div></a>
+            <a href="game202.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 202</div></a>
+            <a href="game203.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Game 203</div></a>
+        </div>
+
+        <!-- APPS GRID (15 CARDS) -->
+        <div class="game-grid" id="grid-apps" style="display: none;">
+            <a href="javascript:void(0)" onclick="pickRandomItem('grid-apps')" class="game-box random-box">
+                <div style="height: 160px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--accent);">?</div>
+                <div class="game-name">RANDOM APP</div>
+            </a>
+            <a href="app1.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3PmtHx9iq1eo1Gu7zSL2pR7rYpTl6uu0STdXfG3vYPQ&s=10" class="thumbnail"><div class="game-name">Youtube (ad-blocker)</div></a>
+            <a href="app2.html" class="game-box"><img src="https://www.cnet.com/wp-content/uploads/sites/2/2a439b2c-dcf5-4a8d-9f31-22f394cfc989.png?fit=1200,675" class="thumbnail"><div class="game-name">Tiktok</div></a>
+            <a href="app3.html" class="game-box"><img src="https://accesstrade.in.th/wp-content/uploads/2023/06/Instagram-logo-1011468.jpg" class="thumbnail"><div class="game-name">instagram</div></a>
+            <a href="app4.html" class="game-box"><img src="https://storage.ghost.io/c/6d/21/6d217297-aa70-41fe-b68d-e29e411dd3ed/content/images/resources/wp-content/uploads/2017/01/snapchat-specs.jpg" class="thumbnail"><div class="game-name">Snapchat</div></a>
+            <a href="app5.html" class="game-box"><img src="https://socialmediavictims.org/wp-content/uploads/2026/02/omegle_logo1-1024x683.webp" class="thumbnail"><div class="game-name">Omegle</div></a>
+            <a href="app6.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8grsISXKdfpV2Ja6aTXcDNOyfY7edVcbe1kneR_kOJX3d22RcW5mlrcZO&s=10" class="thumbnail"><div class="game-name">Roblox</div></a>
+            <a href="app7.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuQi-bVZ4Si_158f9FAhadjn1BSPTXTBJjvW44PiMjhQ&s=10" class="thumbnail"><div class="game-name">Discord</div></a>
+            <a href="app8.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWEuAk1l01w-ClDO3gCbgDDPA_ARVeSuEpHc2Kkghzv2L-TBlm-urdg-s&s=10" class="thumbnail"><div class="game-name">Chatgpt</div></a>
+            <a href="app9.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUR9YgOKmQUdSi_20F-g9rEbSNNbvyxf7ra_HQKOESJBL9VzVB1YubUWeT&s=10" class="thumbnail"><div class="game-name">Pinterest</div></a>
+            <a href="app10.html" class="game-box"><img src="https://photos5.appleinsider.com/gallery/43453-84463-IMG_0714-xl.jpg" class="thumbnail"><div class="game-name">Spotify</div></a>
+            <a href="app11.html" class="game-box"><img src="https://i.pcmag.com/imagery/reviews/068BjcjwBw0snwHIq0KNo5m-15..v1602794215.png" class="thumbnail"><div class="game-name">Paypall</div></a>
+            <a href="app12.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqVYlnIZGj77X8BjBpp8ClbKRqCIEvCk0RI1WU1tnjhQ&s=10" class="thumbnail"><div class="game-name">Cash-app</div></a>
+            <a href="app13.html" class="game-box"><img src="https://contenthub-cdn.streamlabs.com/static/imgs/card-what-is-kick.png" class="thumbnail"><div class="game-name">kick</div></a>
+            <a href="app14.html" class="game-box"><img src="https://cdn.geektime.co.il/wp-content/uploads/2024/10/246214703_4383867138356608_5547807303327683900_n.jpg" class="thumbnail"><div class="game-name">Twitch</div></a>
+            <a href="app15.html" class="game-box"><img src="https://static-www.adweek.com/wp-content/uploads/2019/10/Reddit-Logo-Horizontal.png?w=1240" class="thumbnail"><div class="game-name">Reddit</div></a>
+        </div>
+
+        <!-- BROWSERS GRID (10 CARDS) -->
+        <div class="game-grid" id="grid-browsers" style="display: none;">
+            <a href="javascript:void(0)" onclick="pickRandomItem('grid-browsers')" class="game-box random-box">
+                <div style="height: 160px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--accent);">?</div>
+                <div class="game-name">RANDOM BROWSER</div>
+            </a>
+            <a href="browser1.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPuBxPwKpeR91R0MXjLgZZ0iK45VGuByaNf5095IHHzZx_deW1k0HwK4bL&s=10" class="thumbnail"><div class="game-name">Brave</div></a>
+            <a href="browser2.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0OSuXey-vypbeMfuIVXx91GSOprRexRuXXi5CFS6Sz2V9WYfIPu4ha9Pj&s=10" class="thumbnail"><div class="game-name">Croxyproxy</div></a>
+            <a href="browser3.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTs0TXSsx9nSbzlGggriR5QtYjgFqU71zeWE1DRZJ8ohA&s" class="thumbnail"><div class="game-name">Proyium</div></a>
+            <a href="browser4.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT89NyfMhGmCe8mJaGYcqURMueZHIZVtZKA1vxeCljPfw&s=10" class="thumbnail"><div class="game-name">DuckDuckGo</div></a>
+            <a href="browser5.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRnYWZZ1QOU8Gfh-1CU10eSVgxKiA3OFvcpo3Q5MZX5GQ&s=10" class="thumbnail"><div class="game-name">Blockaway</div></a>
+            <a href="browser6.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEg8zD-jd5noMe1u0W8yfVINg2PcY_VLN-g0g7UAngNLdIxGVqXrXcmtI&s=10" class="thumbnail"><div class="game-name">4everproxy</div></a>
+            <a href="browser7.html" class="game-box"><img src="https://i.ytimg.com/vi/qG0OFixqiLQ/mqdefault.jpg" class="thumbnail"><div class="game-name">Opium</div></a>
+            <a href="browser8.html" class="game-box"><img src="browser8.png" class="thumbnail"><div class="game-name">Artic-Browser</div></a>
+            <a href="browser9.html" class="game-box"><img src="browser9.png" class="thumbnail"><div class="game-name">Snub-Browser</div></a>
+            <a href="browser10.html" class="game-box"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQr_FI7ISo9WggqpRbDviowfjcZzoXpWYNASJuNPm0QpA&s=10" class="thumbnail"><div class="game-name">nebula</div></a>
+        </div>
+
+        <!-- SECRET MENU GRID (15 SLOTS) -->
+        <div class="game-grid" id="grid-secret" style="display: none;">
+            <a href="javascript:void(0)" onclick="pickRandomItem('grid-secret')" class="game-box random-box">
+                <div style="height: 160px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--accent);">?</div>
+                <div class="game-name">RANDOM SECRET</div>
+            </a>
+            <a href="secret1.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 1</div></a>
+            <a href="secret2.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 2</div></a>
+            <a href="secret3.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 3</div></a>
+            <a href="secret4.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 4</div></a>
+            <a href="secret5.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 5</div></a>
+            <a href="secret6.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 6</div></a>
+            <a href="secret7.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 7</div></a>
+            <a href="secret8.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 8</div></a>
+            <a href="secret9.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 9</div></a>
+            <a href="secret10.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 10</div></a>
+            <a href="secret11.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 11</div></a>
+            <a href="secret12.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 12</div></a>
+            <a href="secret13.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 13</div></a>
+            <a href="secret14.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 14</div></a>
+            <a href="secret15.html" class="game-box"><img src="placeholder.png" class="thumbnail"><div class="game-name">Secret Game 15</div></a>
+        </div>
+    </div>
+
+    <!-- GAME / APP / CHAT ENGINE WITH TOP BAR -->
+    <div id="gameContainer">
+        <div id="gameTopBar">
+            <div class="top-bar-left">
+                <img src="files/logo.jpeg" alt="Logo">
+                <span id="activeGameTitle">Game</span>
+            </div>
+            <div class="top-bar-controls">
+                <button class="top-bar-btn" onclick="restartGame()">↻ Restart</button>
+                <button class="top-bar-btn" onclick="fullscreenGame()">⛶ Full Screen</button>
+                <button class="top-bar-btn" onclick="closeGame()">✕ Close</button>
+            </div>
+        </div>
+        <iframe id="gameFrame" src="" allow="camera; microphone; fullscreen; display-capture" allowfullscreen></iframe>
+    </div>
+
+    <script>
+        const gameContainer = document.getElementById('gameContainer');
+        const gameFrame = document.getElementById('gameFrame');
+        const activeGameTitle = document.getElementById('activeGameTitle');
+        const CHAT_IFRAME_URL = "https://organizations.minnit.chat/971559877090126/Oblivion";
+        let currentGameUrl = '';
+        let secretUnlocked = false;
+        let isGameOpen = false;
+
+        // --- THANKSGIVING BANNER BUILDER (LETTER BY LETTER) ---
+        function buildThanksgivingBanner() {
+            const banner = document.getElementById('thanksgiving-banner');
+            const text = "HAPPY THANKSGIVING";
+            const colors = ['flag-orange', 'flag-red', 'flag-gold', 'flag-brown'];
+            banner.innerHTML = '';
+            let colorIdx = 0;
+
+            [...text].forEach((char, idx) => {
+                if (char === ' ') {
+                    const space = document.createElement('div');
+                    space.className = 'banner-space';
+                    banner.appendChild(space);
+                } else {
+                    const flag = document.createElement('div');
+                    flag.className = `banner-flag ${colors[colorIdx % colors.length]}`;
+                    flag.textContent = char;
+                    flag.style.animationDelay = `${idx * 0.08}s`;
+                    banner.appendChild(flag);
+                    colorIdx++;
+                }
+            });
+        }
+
+        // --- OPEN CHAT USING THE SAME VIEWER MENU (FULL SCREEN, RESTART, CLOSE) ---
+        function openChatViewer() {
+            openGame(CHAT_IFRAME_URL, 'Oblivion Chat');
+        }
+
+        // Allow ESC key to close viewer if desired
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isGameOpen) {
+                closeGame();
+            }
+        });
+
+        // --- SETTINGS SYSTEM ---
+        const defaultSettings = {
+            scaryMode: false,
+            preventCtrlW: false,
+            panicUrl: 'https://www.clever.com',
+            colorMode: 'dark',
+            season: 'none'
+        };
+        let siteSettings = Object.assign({}, defaultSettings, JSON.parse(localStorage.getItem('gtSiteSettings') || '{}'));
+        let favorites = JSON.parse(localStorage.getItem('gohanFavorites') || '[]');
+
+        function openSettings() {
+            document.getElementById('scaryToggle').checked = siteSettings.scaryMode;
+            document.getElementById('preventCtrlWToggle').checked = siteSettings.preventCtrlW;
+            document.getElementById('panicUrlInput').value = siteSettings.panicUrl;
+            document.getElementById('colorModeSelect').value = siteSettings.colorMode;
+            document.getElementById('seasonSelect').value = siteSettings.season;
+            document.getElementById('settingsModal').style.display = 'flex';
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        function updateSettingsFromUI() {
+            siteSettings.scaryMode = document.getElementById('scaryToggle').checked;
+            siteSettings.preventCtrlW = document.getElementById('preventCtrlWToggle').checked;
+            let rawUrl = document.getElementById('panicUrlInput').value.trim();
+            if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
+                rawUrl = 'https://' + rawUrl;
+            }
+            siteSettings.panicUrl = rawUrl || 'https://www.clever.com';
+            siteSettings.colorMode = document.getElementById('colorModeSelect').value;
+            siteSettings.season = document.getElementById('seasonSelect').value;
+
+            localStorage.setItem('gtSiteSettings', JSON.stringify(siteSettings));
+            applySettings();
+        }
+
+        function applySettings() {
+            document.body.classList.toggle('scary-mode', !!siteSettings.scaryMode);
+            document.body.classList.toggle('light-mode', siteSettings.colorMode === 'light');
+
+            document.body.classList.remove('season-halloween', 'season-thanksgiving', 'season-christmas', 'season-newyears');
+            if (siteSettings.season && siteSettings.season !== 'none') {
+                document.body.classList.add('season-' + siteSettings.season);
+            }
+
+            if (siteSettings.season === 'thanksgiving') {
+                buildThanksgivingBanner();
+            }
+
+            setupSeasonEffects();
+        }
+
+        // Prevent Ctrl + W Guard
+        window.addEventListener('keydown', (e) => {
+            if (siteSettings.preventCtrlW && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'w') {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+        }, true);
+
+        window.addEventListener('beforeunload', (e) => {
+            if (siteSettings.preventCtrlW) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // Danger Section: Clear All Site Data
+        async function clearAllSiteData() {
+            if (!confirm('Are you sure you want to permanently clear ALL site data, favorites, cookies, and settings?')) {
+                return;
+            }
+            siteSettings.preventCtrlW = false;
+            localStorage.clear();
+            sessionStorage.clear();
+
+            document.cookie.split(';').forEach((c) => {
+                const eqPos = c.indexOf('=');
+                const name = eqPos > -1 ? c.substr(0, eqPos).trim() : c.trim();
+                document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+            });
+
+            if ('caches' in window) {
+                const names = await caches.keys();
+                await Promise.all(names.map(name => caches.delete(name)));
+            }
+
+            alert('All site data has been cleared.');
+            window.location.reload();
+        }
+
+        function exportSettingsFile() {
+            const payload = {
+                settings: siteSettings,
+                favorites: favorites
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'GTsettings.js';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href);
+        }
+
+        function importSettingsFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.settings) {
+                        siteSettings = Object.assign({}, defaultSettings, parsed.settings);
+                        localStorage.setItem('gtSiteSettings', JSON.stringify(siteSettings));
+                    } else if (parsed.panicUrl || parsed.season || parsed.colorMode !== undefined) {
+                        siteSettings = Object.assign({}, defaultSettings, parsed);
+                        localStorage.setItem('gtSiteSettings', JSON.stringify(siteSettings));
+                    }
+                    if (Array.isArray(parsed.favorites)) {
+                        favorites = parsed.favorites;
+                        localStorage.setItem('gohanFavorites', JSON.stringify(favorites));
+                        document.querySelectorAll('.game-grid').forEach(grid => {
+                            document.querySelectorAll('.game-box:not(.random-box)').forEach(card => {
+                                const btn = card.querySelector('.fav-btn');
+                                if (btn) {
+                                    btn.classList.toggle('favorited', favorites.includes(card.dataset.favId));
+                                }
+                            });
+                            sortGridFavorites(grid);
+                        });
+                    }
+                    applySettings();
+                    openSettings();
+                    alert('GTsettings.js imported successfully!');
+                } catch (err) {
+                    alert('Invalid GTsettings.js file format.');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // --- SEASONAL EFFECTS ENGINE (PUMPKINS, CLICKABLE TURKEYS, SNOW, FIREWORKS) ---
+        const seasonCanvas = document.getElementById('season-canvas');
+        const sCtx = seasonCanvas.getContext('2d');
+        const seasonDomLayer = document.getElementById('season-dom-layer');
+        let turkeyInterval = null;
+        let turkeyResumeTimeout = null;
+        let turkeysPausedUntil = 0;
+        let snowflakes = [];
+        let fireworks = [];
+        let fireworkParticles = [];
+
+        function resizeSeasonCanvas() {
+            seasonCanvas.width = window.innerWidth;
+            seasonCanvas.height = window.innerHeight;
+        }
+        resizeSeasonCanvas();
+
+        function hideTurkeysForTenSeconds() {
+            turkeysPausedUntil = Date.now() + 10000;
+            // Remove all currently visible walking turkeys immediately
+            document.querySelectorAll('.thanksgiving-turkey').forEach(t => t.remove());
+
+            if (turkeyResumeTimeout) {
+                clearTimeout(turkeyResumeTimeout);
+            }
+            turkeyResumeTimeout = setTimeout(() => {
+                if (!isGameOpen && siteSettings.season === 'thanksgiving') {
+                    spawnSingleTurkey();
+                }
+            }, 10000);
+        }
+
+        function spawnSingleTurkey() {
+            if (isGameOpen || siteSettings.season !== 'thanksgiving') return;
+            if (Date.now() < turkeysPausedUntil) return;
+
+            const turkey = document.createElement('div');
+            turkey.className = 'thanksgiving-turkey';
+            turkey.innerText = '🦃';
+            turkey.title = 'Click to hide turkeys for 10 seconds';
+
+            const randomTop = 42 + Math.random() * 46;
+            turkey.style.top = randomTop + '%';
+            const leftToRight = Math.random() > 0.5;
+            const duration = 7 + Math.random() * 5;
+            turkey.style.animation = `${leftToRight ? 'walkLeftToRight' : 'walkRightToLeft'} ${duration}s linear forwards`;
+
+            // Clicking a walking turkey makes it disappear for 10 seconds
+            turkey.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                hideTurkeysForTenSeconds();
+            });
+
+            seasonDomLayer.appendChild(turkey);
+            setTimeout(() => { if (turkey.parentNode) turkey.remove(); }, duration * 1000 + 200);
+        }
+
+        function setupSeasonEffects() {
+            seasonDomLayer.innerHTML = '';
+            if (turkeyInterval) {
+                clearInterval(turkeyInterval);
+                turkeyInterval = null;
+            }
+            if (turkeyResumeTimeout) {
+                clearTimeout(turkeyResumeTimeout);
+                turkeyResumeTimeout = null;
+            }
+            snowflakes = [];
+            fireworks = [];
+            fireworkParticles = [];
+            sCtx.clearRect(0, 0, seasonCanvas.width, seasonCanvas.height);
+
+            if (isGameOpen) return;
+
+            const season = siteSettings.season;
+
+            if (season === 'halloween') {
+                const spots = [
+                    { top: '12%', left: '4%' }, { top: '28%', right: '3%' },
+                    { top: '48%', left: '2%' }, { top: '65%', right: '4%' },
+                    { top: '82%', left: '5%' }, { top: '85%', right: '6%' },
+                    { top: '16%', right: '14%' }, { top: '72%', left: '12%' }
+                ];
+                spots.forEach((pos, idx) => {
+                    const p = document.createElement('div');
+                    p.className = 'halloween-pumpkin';
+                    p.innerText = '🎃';
+                    p.style.animationDelay = (idx * 0.6) + 's';
+                    Object.assign(p.style, pos);
+                    seasonDomLayer.appendChild(p);
+                });
+            } else if (season === 'thanksgiving') {
+                spawnSingleTurkey();
+                setTimeout(spawnSingleTurkey, 2200);
+                turkeyInterval = setInterval(spawnSingleTurkey, 4500);
+            } else if (season === 'christmas') {
+                for (let i = 0; i < 120; i++) {
+                    snowflakes.push({
+                        x: Math.random() * seasonCanvas.width,
+                        y: Math.random() * seasonCanvas.height,
+                        r: Math.random() * 3.5 + 1.5,
+                        speedY: Math.random() * 1.5 + 0.7,
+                        speedX: (Math.random() - 0.5) * 0.8
+                    });
+                }
+            }
+        }
+
+        function animateSeasonCanvas() {
+            sCtx.clearRect(0, 0, seasonCanvas.width, seasonCanvas.height);
+
+            if (!isGameOpen) {
+                if (siteSettings.season === 'christmas') {
+                    sCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                    sCtx.beginPath();
+                    snowflakes.forEach(f => {
+                        sCtx.moveTo(f.x, f.y);
+                        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        f.y += f.speedY;
+                        f.x += f.speedX;
+                        if (f.y > seasonCanvas.height) {
+                            f.y = -5;
+                            f.x = Math.random() * seasonCanvas.width;
+                        }
+                    });
+                    sCtx.fill();
+                } else if (siteSettings.season === 'newyears') {
+                    if (Math.random() < 0.045) {
+                        const colors = ['#ffd700', '#ff3366', '#00e5ff', '#adff2f', '#ff8c00', '#ffffff'];
+                        fireworks.push({
+                            x: Math.random() * seasonCanvas.width,
+                            y: seasonCanvas.height,
+                            targetY: seasonCanvas.height * (0.15 + Math.random() * 0.4),
+                            speedY: -(5 + Math.random() * 3),
+                            color: colors[Math.floor(Math.random() * colors.length)]
+                        });
+                    }
+
+                    for (let i = fireworks.length - 1; i >= 0; i--) {
+                        const fw = fireworks[i];
+                        fw.y += fw.speedY;
+                        sCtx.fillStyle = fw.color;
+                        sCtx.beginPath();
+                        sCtx.arc(fw.x, fw.y, 3, 0, Math.PI * 2);
+                        sCtx.fill();
+
+                        if (fw.y <= fw.targetY) {
+                            for (let p = 0; p < 32; p++) {
+                                const angle = (Math.PI * 2 * p) / 32;
+                                const speed = 1.5 + Math.random() * 3.5;
+                                fireworkParticles.push({
+                                    x: fw.x,
+                                    y: fw.y,
+                                    vx: Math.cos(angle) * speed,
+                                    vy: Math.sin(angle) * speed,
+                                    alpha: 1,
+                                    color: fw.color
+                                });
+                            }
+                            fireworks.splice(i, 1);
+                        }
+                    }
+
+                    for (let i = fireworkParticles.length - 1; i >= 0; i--) {
+                        const pt = fireworkParticles[i];
+                        pt.x += pt.vx;
+                        pt.y += pt.vy;
+                        pt.vy += 0.04;
+                        pt.alpha -= 0.018;
+                        if (pt.alpha <= 0) {
+                            fireworkParticles.splice(i, 1);
+                            continue;
+                        }
+                        sCtx.globalAlpha = pt.alpha;
+                        sCtx.fillStyle = pt.color;
+                        sCtx.beginPath();
+                        sCtx.arc(pt.x, pt.y, 2.2, 0, Math.PI * 2);
+                        sCtx.fill();
+                        sCtx.globalAlpha = 1;
+                    }
+                }
+            }
+
+            requestAnimationFrame(animateSeasonCanvas);
+        }
+        animateSeasonCanvas();
+
+        // --- FAVORITES SYSTEM ---
+        function initFavorites() {
+            document.querySelectorAll('.game-grid').forEach(grid => {
+                const cards = Array.from(grid.querySelectorAll('.game-box:not(.random-box)'));
+                
+                cards.forEach((card, index) => {
+                    card.dataset.origIndex = index;
+                    const id = card.getAttribute('href') + '|' + card.querySelector('.game-name').innerText.trim();
+                    card.dataset.favId = id;
+
+                    if (!card.querySelector('.fav-btn')) {
+                        const btn = document.createElement('button');
+                        btn.className = 'fav-btn';
+                        btn.type = 'button';
+                        btn.innerHTML = '♥';
+                        btn.title = 'Favorite';
+                        if (favorites.includes(id)) {
+                            btn.classList.add('favorited');
+                        }
+                        btn.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            toggleFavorite(id, grid);
+                        });
+                        card.appendChild(btn);
+                    }
+                });
+
+                sortGridFavorites(grid);
+            });
+        }
+
+        function toggleFavorite(id, grid) {
+            const idx = favorites.indexOf(id);
+            if (idx > -1) {
+                favorites.splice(idx, 1);
+            } else {
+                favorites.push(id);
+            }
+            localStorage.setItem('gohanFavorites', JSON.stringify(favorites));
+
+            document.querySelectorAll('.game-box:not(.random-box)').forEach(card => {
+                const btn = card.querySelector('.fav-btn');
+                if (btn) {
+                    btn.classList.toggle('favorited', favorites.includes(card.dataset.favId));
+                }
+            });
+
+            sortGridFavorites(grid);
+        }
+
+        function sortGridFavorites(grid) {
+            const randomBox = grid.querySelector('.random-box');
+            const cards = Array.from(grid.querySelectorAll('.game-box:not(.random-box)'));
+
+            cards.sort((a, b) => {
+                const aFav = favorites.includes(a.dataset.favId);
+                const bFav = favorites.includes(b.dataset.favId);
+                if (aFav && !bFav) return -1;
+                if (!aFav && bFav) return 1;
+                return parseInt(a.dataset.origIndex) - parseInt(b.dataset.origIndex);
+            });
+
+            cards.forEach(card => grid.appendChild(card));
+            if (randomBox) {
+                grid.insertBefore(randomBox, grid.firstChild);
+            }
+        }
+
+        initFavorites();
+        applySettings();
+
+        // --- PANIC REDIRECT ON ` KEY ---
+        function checkWikipediaRedirect(e) {
+            if (e.key === '`' && document.activeElement.id !== 'panicUrlInput') {
+                e.preventDefault();
+                window.location.href = siteSettings.panicUrl || 'https://www.clever.com';
+            }
+        }
+        window.addEventListener('keydown', checkWikipediaRedirect);
+
+        // --- CATEGORY SWITCHER ---
+        function switchCategory() {
+            secretUnlocked = false;
+            const selected = document.getElementById('categorySelect').value;
+            const searchInput = document.getElementById('gameSearch');
+            
+            document.getElementById('grid-games').style.display = 'none';
+            document.getElementById('grid-apps').style.display = 'none';
+            document.getElementById('grid-browsers').style.display = 'none';
+            document.getElementById('grid-secret').style.display = 'none';
+            
+            document.getElementById('grid-' + selected).style.display = 'grid';
+            searchInput.placeholder = `Search ${selected}...`;
+            searchInput.value = '';
+            filter();
+        }
+
+        // --- OPEN / CLOSE / RESTART / FULLSCREEN WITH SLIDE-UP & TITLE ---
+        function openGame(url, title) {
+            isGameOpen = true;
+            currentGameUrl = url;
+            activeGameTitle.textContent = title || url.replace(/\.html$/i, '');
+            gameFrame.src = url;
+
+            // Restart slide-up animation every time a game/app/chat opens
+            gameContainer.classList.remove('slide-up');
+            gameContainer.style.display = 'flex';
+            void gameContainer.offsetWidth;
+            gameContainer.classList.add('slide-up');
+
+            seasonCanvas.style.display = 'none';
+            seasonDomLayer.style.display = 'none';
+            document.getElementById('settings-gear-btn').style.display = 'none';
+            document.getElementById('chat-side-btn').style.display = 'none';
+        }
+
+        function closeGame() {
+            isGameOpen = false;
+            gameFrame.src = '';
+            currentGameUrl = '';
+            gameContainer.style.display = 'none';
+            gameContainer.classList.remove('slide-up');
+            seasonCanvas.style.display = 'block';
+            seasonDomLayer.style.display = 'block';
+            document.getElementById('settings-gear-btn').style.display = 'flex';
+            document.getElementById('chat-side-btn').style.display = 'flex';
+            setupSeasonEffects();
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        function restartGame() {
+            if (currentGameUrl) {
+                gameFrame.src = currentGameUrl;
+            }
+        }
+
+        function fullscreenGame() {
+            if (!document.fullscreenElement) {
+                gameFrame.requestFullscreen().catch(err => {
+                    alert(`Fullscreen error: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // AUTOMATIC LINK HIJACKER
+        document.addEventListener('click', function(e) {
+            if (
+                e.target.closest('.fav-btn') ||
+                e.target.closest('#settings-gear-btn') ||
+                e.target.closest('#chat-side-btn') ||
+                e.target.closest('#settingsModal') ||
+                e.target.closest('.thanksgiving-turkey')
+            ) return;
+
+            const link = e.target.closest('a');
+            if (link && link.getAttribute('href')) {
+                const url = link.getAttribute('href');
+                if (url !== 'javascript:void(0)') {
+                    e.preventDefault();
+                    const nameEl = link.querySelector('.game-name');
+                    const title = nameEl ? nameEl.innerText.trim() : url;
+                    openGame(url, title);
+                }
+            }
+        });
+
+        // Hook ` key inside active iframe as well
+        setInterval(() => {
+            try {
+                if (gameFrame.contentWindow && !gameFrame.dataset.hooked) {
+                    gameFrame.contentWindow.addEventListener('keydown', checkWikipediaRedirect);
+                    gameFrame.dataset.hooked = "true";
+                }
+            } catch (err) {}
+        }, 1000);
+
+        // --- RANDOM ITEM ---
+        function pickRandomItem(gridId) {
+            const grid = document.getElementById(gridId);
+            const boxes = Array.from(grid.querySelectorAll('.game-box')).slice(1);
+            const random = boxes[Math.floor(Math.random() * boxes.length)];
+            const url = random.getAttribute('href');
+            const nameEl = random.querySelector('.game-name');
+            const title = nameEl ? nameEl.innerText.trim() : url;
+            openGame(url, title);
+        }
+
+        // --- TAB TITLE & FAVICON CLOAK ---
+        const tabIcon = document.getElementById('tab-icon');
+        const originalFavicon = 'files/favicon.ico';
+        const cloakFavicon = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3SdUmhpV-vG1dKQr1CP9DtowvtWDdVa5eADSY5Ir-Zg&s=10';
+
+        function applyCloak() {
+            document.title = "Clever";
+            if (tabIcon) {
+                tabIcon.href = cloakFavicon;
+                tabIcon.type = 'image/png';
+            }
+        }
+
+        function removeCloak() {
+            document.title = "Gohan's Tutoring Free Games, Gta 6, chats and apps";
+            if (tabIcon) {
+                tabIcon.href = originalFavicon;
+                tabIcon.type = 'image/x-icon';
+            }
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) {
+                applyCloak();
+            } else {
+                removeCloak();
+            }
+        });
+
+        window.addEventListener("blur", applyCloak);
+        window.addEventListener("focus", removeCloak);
+
+        // --- TYPING TEXT ---
+        const phrases = ["Is that a celluar device sir", "Life is hard But im harder", "No quema cuh", "Apps may take a while to load","Gta 6 comming soon"];
+        let phraseIndex = 0;
+        const typeTarget = document.getElementById('typeLine');
+        function updateTypingText() {
+            typeTarget.classList.remove('line-active'); void typeTarget.offsetWidth;
+            typeTarget.innerText = phrases[phraseIndex]; typeTarget.classList.add('line-active');
+            phraseIndex = (phraseIndex + 1) % phrases.length;
+            setTimeout(updateTypingText, 10000);
+        }
+
+        // --- INTRO ---
+        document.getElementById('intro-overlay').addEventListener('click', () => {
+            const intro = document.getElementById('intro-overlay');
+            const site = document.getElementById('main-site');
+            if(intro.style.opacity !== "0") {
+                intro.style.opacity = "0";
+                setTimeout(() => { intro.style.display = "none"; site.style.display = "block"; setTimeout(() => site.style.opacity = "1", 10); updateTypingText(); }, 1000);
+            }
+        }, { once: true });
+
+        // --- MATRIX ---
+        const canvas = document.getElementById('matrix'); const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const chars = 'IFYOUREADTHISYOUAREGAYANDLIKETODOONLYFANS';
+        const fontSize = 16; const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+        function drawMatrix() {
+            const isLight = document.body.classList.contains('light-mode');
+            ctx.fillStyle = isLight ? 'rgba(240, 242, 245, 0.12)' : 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const accentRgb = getComputedStyle(document.body).getPropertyValue('--accent-rgb').trim() || '205, 1, 1';
+            ctx.fillStyle = `rgba(${accentRgb}, 0.5)`;
+            ctx.font = fontSize + 'px monospace';
+            drops.forEach((y, i) => {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, y * fontSize);
+                if (y * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+        }
+        setInterval(drawMatrix, 30);
+
+        // --- SEARCH & SECRET TRIGGER ---
+        function filter(e) {
+            const searchInput = document.getElementById('gameSearch');
+            const val = searchInput.value.toLowerCase().trim();
+
+            if (e && e.key === 'Enter' && val === 'ilove') {
+                secretUnlocked = true;
+                document.getElementById('grid-games').style.display = 'none';
+                document.getElementById('grid-apps').style.display = 'none';
+                document.getElementById('grid-browsers').style.display = 'none';
+                document.getElementById('grid-secret').style.display = 'grid';
+
+                searchInput.value = '';
+                searchInput.placeholder = 'Search secret games...';
+                
+                Array.from(document.getElementById('grid-secret').getElementsByClassName('game-box')).forEach(b => {
+                    b.style.display = 'block';
+                });
+                return;
+            }
+
+            let activeGrid = secretUnlocked 
+                ? document.getElementById('grid-secret') 
+                : document.getElementById('grid-' + document.getElementById('categorySelect').value);
+                
+            let boxes = activeGrid.getElementsByClassName('game-box');
+            Array.from(boxes).forEach(b => { 
+                let nameText = b.querySelector('.game-name').innerText.toLowerCase();
+                let match = nameText.includes(val) || b.getAttribute('href').toLowerCase().includes(val);
+                b.style.display = match ? "block" : "none"; 
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            resizeSeasonCanvas();
+        });
+    </script>
+
+    <!-- AUTOMATIC FAVICON INJECTOR -->
+    <script>
+        (function() {
+            let favicon = document.querySelector("link[rel*='icon']");
+            if (!favicon) {
+                favicon = document.createElement('link');
+                favicon.rel = 'icon';
+                document.head.appendChild(favicon);
+            }
+            favicon.href = 'files/favicon.ico';
+            favicon.type = 'image/x-icon';
+        })();
+    </script>
+</body>
+</html>
